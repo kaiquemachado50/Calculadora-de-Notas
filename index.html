@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -95,14 +96,83 @@
       line-height: 1.6;
     }
 
-    main { padding-top: 20px; }
+    main { padding-top: 22px; }
+    [hidden] { display: none !important; }
+
+    .tab-nav {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 20px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: #fff;
+      box-shadow: 0 6px 18px rgba(54, 42, 72, .045);
+    }
+    .tab-button {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 12px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 13px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+    .tab-button[aria-selected="true"] {
+      color: #fff;
+      background: var(--purple);
+      box-shadow: 0 4px 12px rgba(91, 69, 120, .18);
+    }
+    .tab-button:focus-visible { outline: 3px solid rgba(112, 89, 143, .28); outline-offset: 2px; }
+
+    /* Resumo compacto: um único painel, com uma linha simples por matéria. */
+    .summary-dashboard {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+    .summary-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 17px;
+      border-bottom: 1px solid var(--line);
+      background: #fbf9fc;
+    }
+    .summary-toolbar h2 { margin: 0; color: var(--purple-dark); font-size: 16px; line-height: 1.3; font-weight: 850; }
+    .summary-toolbar p { margin: 4px 0 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .summary-count { flex: none; padding: 6px 9px; border-radius: 999px; color: var(--purple-dark); background: var(--purple-soft); font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .summary-list { padding: 0 16px; }
+    .summary-item { padding: 15px 1px 14px; }
+    .summary-item + .summary-item { border-top: 1px solid var(--line); }
+    .summary-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .summary-title-group { min-width: 0; }
+    .summary-name { margin: 0; color: var(--purple-dark); font-size: 14px; line-height: 1.35; font-weight: 850; overflow-wrap: anywhere; }
+    .summary-average { margin-top: 3px; color: var(--muted); font-size: 10px; font-weight: 650; }
+    .summary-status { flex: none; margin-top: 1px; padding: 5px 8px; border-radius: 999px; color: var(--warning); background: var(--warning-soft); font-size: 9px; font-weight: 850; }
+    .summary-status.approved { color: var(--green-dark); background: var(--green-soft); }
+    .summary-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .summary-value { min-width: 0; }
+    .summary-value span { display: block; color: var(--muted); font-size: 10px; line-height: 1.35; font-weight: 700; }
+    .summary-value strong { display: inline-block; margin-top: 3px; color: var(--purple-dark); font-size: 19px; line-height: 1.15; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .summary-value.weighted strong { color: var(--green-dark); }
+    .summary-value small { margin-left: 3px; color: var(--muted); font-size: 9px; font-weight: 650; }
+    .summary-empty-note { margin: 12px 0 0; color: var(--green-dark); font-size: 10px; font-weight: 700; }
+
     .add-card, .subject-card {
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: var(--surface);
       box-shadow: var(--shadow);
     }
-    .add-card { padding: 18px; margin-bottom: 18px; }
+    .add-card { padding: 22px; margin-bottom: 22px; }
     .section-title {
       margin: 0;
       color: var(--purple-dark);
@@ -111,7 +181,7 @@
       font-weight: 850;
     }
     .section-desc {
-      margin: 6px 0 14px;
+      margin: 8px 0 18px;
       color: var(--muted);
       font-size: 12px;
       line-height: 1.55;
@@ -174,14 +244,14 @@
     .empty-state h2 { margin: 0 0 6px; color: var(--purple-dark); font-size: 15px; }
     .empty-state p { max-width: 360px; margin: 0 auto; color: var(--muted); font-size: 12px; line-height: 1.6; }
 
-    .subjects-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .subject-card { min-width: 0; padding: 17px; }
+    .subjects-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .subject-card { min-width: 0; padding: 21px; }
     .subject-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 15px;
+      margin-bottom: 19px;
     }
     .subject-heading { min-width: 0; }
     .subject-heading h2 {
@@ -202,10 +272,10 @@
       font-size: 10px;
       font-weight: 800;
     }
-    .grade-parts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .grade-parts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
     .grade-section {
       min-width: 0;
-      padding: 13px 11px 12px;
+      padding: 17px 15px 16px;
       border: 1px solid var(--line);
       border-radius: 16px;
       background: #fcfbfd;
@@ -216,7 +286,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
     }
     .grade-section-head h3 { margin: 0; color: var(--purple-dark); font-size: 13px; font-weight: 850; }
     .n2 .grade-section-head h3 { color: var(--green-dark); }
@@ -231,11 +301,11 @@
       white-space: nowrap;
     }
     .n2 .weight { color: var(--green-dark); background: var(--green-soft); }
-    .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
     .field { min-width: 0; }
     .field label {
       display: block;
-      min-height: 30px;
+      min-height: 34px;
       color: #514b59;
       font-size: 10px;
       line-height: 1.35;
@@ -245,8 +315,8 @@
     .grade-input {
       width: 100%;
       min-width: 0;
-      min-height: 43px;
-      padding: 0 5px;
+      min-height: 50px;
+      padding: 0 7px;
       border: 1.5px solid #e5dfeb;
       border-radius: 11px;
       outline: none;
@@ -264,8 +334,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 12px;
-      padding-top: 10px;
+      margin-top: 15px;
+      padding-top: 13px;
       border-top: 1px solid #eee9f1;
       color: var(--muted);
       font-size: 10px;
@@ -275,8 +345,8 @@
     .n2 .part-total strong { color: var(--green-dark); }
 
     .result-panel {
-      margin-top: 13px;
-      padding: 15px;
+      margin-top: 17px;
+      padding: 18px;
       border: 1px solid #e5dfeb;
       border-radius: 16px;
       background: linear-gradient(140deg, #f3eef8 0%, #f4f8f4 100%);
@@ -301,16 +371,16 @@
     }
     .status.approved { color: var(--green-dark); background: var(--green-soft); }
     .status .dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: currentColor; }
-    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-top: 17px; }
     .metric {
       min-width: 0;
-      padding: 11px;
+      padding: 14px;
       border: 1px solid rgba(225,219,232,.9);
       border-radius: 13px;
       background: rgba(255,255,255,.84);
     }
-    .metric span { display: block; min-height: 28px; color: var(--muted); font-size: 9px; line-height: 1.4; font-weight: 700; }
-    .metric strong { display: block; margin-top: 4px; color: var(--purple-dark); font-size: 17px; font-weight: 850; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .metric span { display: block; min-height: 28px; color: var(--muted); font-size: 10px; line-height: 1.45; font-weight: 700; }
+    .metric strong { display: block; margin-top: 4px; color: var(--purple-dark); font-size: 18px; font-weight: 850; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     .metric.weighted strong { color: var(--green-dark); }
     .result-note { margin: 11px 1px 0; color: #777080; font-size: 10px; line-height: 1.5; }
     .progress-wrap { margin-top: 13px; }
@@ -349,24 +419,38 @@
       .hero { padding: 43px 24px 39px; }
       .wrap { width: min(100% - 48px, 980px); }
       main { padding-top: 24px; }
-      .add-card { padding: 21px 23px; }
+      .add-card { padding: 24px; }
       .subjects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-      .subject-card { padding: 18px; }
+      .subject-card { padding: 22px; }
     }
     @media (max-width: 420px) {
-      .wrap { width: min(100% - 24px, 980px); }
-      .hero { padding: 29px 16px 27px; }
-      .add-card { padding: 15px; }
-      .add-form { grid-template-columns: minmax(0, 1fr); }
-      .primary-btn { width: 100%; }
-      .subject-card { padding: 13px; }
-      .grade-parts { grid-template-columns: minmax(0, 1fr); }
-      .grade-section { padding: 12px; }
-      .field label { min-height: 26px; font-size: 11px; }
-      .field label span { font-size: 9px; }
-      .grade-input { min-height: 46px; font-size: 17px; }
+      .wrap { width: min(100% - 28px, 980px); }
+      .hero { padding: 30px 16px 29px; }
+      main { padding-top: 18px; }
+      .tab-nav { gap: 6px; margin-bottom: 20px; padding: 5px; }
+      .tab-button { min-height: 52px; padding: 10px 8px; font-size: 12px; }
+      .add-card { padding: 20px; margin-bottom: 22px; }
+      .add-form { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .primary-btn { width: 100%; min-height: 52px; }
+      .subjects-grid { gap: 20px; }
+      .subject-card { padding: 19px; }
+      .subject-head { margin-bottom: 19px; }
+      .grade-parts { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+      .grade-section { padding: 19px 17px; }
+      .grade-section-head { margin-bottom: 18px; }
+      .fields { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(108px, 124px); align-items: center; gap: 12px; }
+      .field label { min-height: 0; font-size: 12px; }
+      .field label span { margin-top: 3px; font-size: 10px; }
+      .grade-input { min-height: 56px; font-size: 18px; }
+      .summary-toolbar { padding: 14px; }
+      .summary-list { padding: 0 13px; }
+      .summary-values { gap: 8px; }
+      .summary-value strong { font-size: 18px; }
+      .result-panel { margin-top: 18px; padding: 18px; }
+      .metrics { gap: 11px; margin-top: 17px; }
+      .metric { padding: 13px; }
       .status { max-width: 55%; }
-      .metric { padding: 10px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -384,29 +468,54 @@
   </header>
 
   <main class="wrap">
-    <section class="add-card" aria-labelledby="add-title">
-      <h2 class="section-title" id="add-title">Minhas matérias</h2>
-      <p class="section-desc">Adicione uma matéria para liberar o lançamento das notas de N1 e N2.</p>
-      <form class="add-form" id="addForm">
-        <input class="subject-name" id="subjectName" type="text" maxlength="60" placeholder="Ex.: Contabilidade Geral" aria-label="Nome da matéria" autocomplete="off" required>
-        <button class="primary-btn" type="submit">＋ Adicionar matéria</button>
-      </form>
+    <nav class="tab-nav" role="tablist" aria-label="Navegação do simulador">
+      <button class="tab-button" id="gradesTab" type="button" role="tab" aria-selected="true" aria-controls="gradesPanel" data-tab-target="grades">Lançar notas</button>
+      <button class="tab-button" id="summaryTab" type="button" role="tab" aria-selected="false" aria-controls="summaryPanel" data-tab-target="summary" tabindex="-1">Resumo</button>
+    </nav>
+
+    <section id="gradesPanel" role="tabpanel" aria-labelledby="gradesTab" data-tab-panel="grades">
+      <section class="add-card" aria-labelledby="add-title">
+        <h2 class="section-title" id="add-title">Minhas matérias</h2>
+        <p class="section-desc">Adicione uma matéria para liberar o lançamento das notas de N1 e N2.</p>
+        <form class="add-form" id="addForm">
+          <input class="subject-name" id="subjectName" type="text" maxlength="60" placeholder="Ex.: Contabilidade Geral" aria-label="Nome da matéria" autocomplete="off" required>
+          <button class="primary-btn" type="submit">＋ Adicionar matéria</button>
+        </form>
+      </section>
+
+      <section id="subjectsArea" aria-label="Matérias cadastradas" aria-live="polite">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon" aria-hidden="true">＋</div>
+          <h2>Comece cadastrando uma matéria</h2>
+          <p>Depois de adicionar, os campos de Prova, Atividade e ESA ficarão disponíveis para você lançar e atualizar suas notas.</p>
+        </div>
+        <div class="subjects-grid" id="subjectsGrid"></div>
+      </section>
     </section>
 
-    <section id="subjectsArea" aria-label="Matérias cadastradas" aria-live="polite">
-      <div class="empty-state" id="emptyState">
-        <div class="empty-icon" aria-hidden="true">＋</div>
-        <h2>Comece cadastrando uma matéria</h2>
-        <p>Depois de adicionar, os campos de Prova, Atividade e ESA ficarão disponíveis para você lançar e atualizar suas notas.</p>
+    <section id="summaryPanel" role="tabpanel" aria-labelledby="summaryTab" data-tab-panel="summary" hidden>
+      <div class="summary-dashboard">
+        <header class="summary-toolbar">
+          <div>
+            <h2>Resumo de aprovação</h2>
+            <p>O que falta em cada matéria.</p>
+          </div>
+          <span class="summary-count" id="summaryCount">0 matérias</span>
+        </header>
+        <div class="empty-state" id="emptySummary" style="margin:14px;">
+          <div class="empty-icon" aria-hidden="true">≡</div>
+          <h2>Nenhuma matéria cadastrada</h2>
+          <p>Adicione matérias na aba “Lançar notas” para acompanhar os pontos necessários aqui.</p>
+        </div>
+        <div class="summary-list" id="summaryGrid" aria-live="polite"></div>
       </div>
-      <div class="subjects-grid" id="subjectsGrid"></div>
     </section>
   </main>
 
   <footer class="foot wrap">
     <div class="contacts">
       <a href="https://wa.me/5562986016698" target="_blank" rel="noopener noreferrer" aria-label="Abrir conversa no WhatsApp">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 3.5A11.8 11.8 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2.1.6 4.1 1.6 5.9L.2 24l6.5-1.7a11.8 11.8 0 0 0 5.4 1.3h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.1-1.2-6-3.5-8.3ZM12.1 21.6h-.1c-1.7 0-3.4-.5-4.8-1.3l-.3-.2-3.9 1 1-3.8-.2-.4a9.7 9.7 0 1 1 8.3 4.7Zm5.3-7.3c-.3-.1-1.7-.8-2-1-.3-.1-.5-.1-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.1c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.7 1.1 2.9c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.1-.3-.2-.6-.3Z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 3.5A11.8 11.8 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2.1.6 4.1 1.6 5.9L.2 24l6.5-1.7a11.8 11.8 0 0 0 5.4 1.3h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.1-1.2-6-3.5-8.3ZM12.1 21.6h-.1c-1.7 0-3.4-.5-4.8-1.3l-.3-.2-3.9 1 1-3.8-.2-.4a9.7 9.7 0 1 1 8.3 4.7Zm5.3-7.3c-.3-.1-1.7-.8-2-1-.3-.1-.5-.1-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.1c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.7 1.1 2.9c.1.1 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.1-.3-.2-.6-.3Z"/></svg>
         <span>WhatsApp</span>
       </a>
       <a href="https://instagram.com/xkaiquezt" target="_blank" rel="noopener noreferrer" aria-label="Abrir Instagram @xkaiquezt">
@@ -478,6 +587,29 @@
     </article>
   </template>
 
+  <template id="summaryTemplate">
+    <article class="summary-item" data-summary-card>
+      <header class="summary-head">
+        <div class="summary-title-group">
+          <h3 class="summary-name" data-summary-name></h3>
+          <div class="summary-average">Média atual: <strong data-summary-average>0,00</strong> / 10</div>
+        </div>
+        <span class="summary-status" data-summary-status>Em andamento</span>
+      </header>
+      <div class="summary-values">
+        <div class="summary-value">
+          <span>Falta na N2 · sem peso</span>
+          <strong data-summary-raw>0,00</strong><small>pontos</small>
+        </div>
+        <div class="summary-value weighted">
+          <span>Equivalente · peso 2</span>
+          <strong data-summary-weighted>0,00</strong><small>ponderados</small>
+        </div>
+      </div>
+      <p class="summary-empty-note" data-summary-foot hidden>Meta de aprovação alcançada.</p>
+    </article>
+  </template>
+
   <script>
     (() => {
       'use strict';
@@ -491,6 +623,12 @@
       const grid = document.getElementById('subjectsGrid');
       const emptyState = document.getElementById('emptyState');
       const template = document.getElementById('subjectTemplate');
+      const summaryTemplate = document.getElementById('summaryTemplate');
+      const summaryGrid = document.getElementById('summaryGrid');
+      const emptySummary = document.getElementById('emptySummary');
+      const summaryCount = document.getElementById('summaryCount');
+      const tabButtons = Array.from(document.querySelectorAll('[data-tab-target]'));
+      const tabPanels = Array.from(document.querySelectorAll('[data-tab-panel]'));
       const toast = document.getElementById('toast');
       let toastHandle;
       let subjects = loadSubjects();
@@ -573,11 +711,7 @@
         });
       }
 
-      function calculate(card) {
-        const values = {};
-        card.querySelectorAll('[data-grade]').forEach(input => {
-          values[input.dataset.grade] = readGrade(input);
-        });
+      function calculateValues(values) {
         const n1 = values.n1Prova + values.n1Atividade + values.n1Esa;
         const n2 = values.n2Prova + values.n2Atividade + values.n2Esa;
         const weighted = n1 + (2 * n2);
@@ -587,6 +721,49 @@
         const passed = weighted >= TARGET_WEIGHTED - 1e-9;
         const hasGrades = Object.values(values).some(value => value > 0);
         return { values, n1, n2, weighted, average, additionalN2, remainingWeighted, passed, hasGrades };
+      }
+
+      function calculate(card) {
+        const values = {};
+        card.querySelectorAll('[data-grade]').forEach(input => {
+          values[input.dataset.grade] = readGrade(input);
+        });
+        return calculateValues(values);
+      }
+
+      function renderSummary() {
+        summaryGrid.replaceChildren();
+        emptySummary.hidden = subjects.length > 0;
+        const approvedCount = subjects.filter(subject => calculateValues(subject.grades).passed).length;
+        summaryCount.textContent = `${subjects.length} ${subjects.length === 1 ? 'matéria' : 'matérias'} · ${approvedCount} ${approvedCount === 1 ? 'aprovada' : 'aprovadas'}`;
+
+        subjects.forEach(subject => {
+          const fragment = summaryTemplate.content.cloneNode(true);
+          const card = fragment.querySelector('[data-summary-card]');
+          const result = calculateValues(subject.grades);
+          card.querySelector('[data-summary-name]').textContent = subject.name;
+          card.querySelector('[data-summary-average]').textContent = format(result.average);
+          card.querySelector('[data-summary-raw]').textContent = format(result.additionalN2);
+          card.querySelector('[data-summary-weighted]').textContent = format(result.remainingWeighted);
+          const status = card.querySelector('[data-summary-status]');
+          status.classList.toggle('approved', result.passed);
+          status.textContent = result.passed ? 'Aprovada' : (result.hasGrades ? 'Em andamento' : 'Sem notas');
+          const note = card.querySelector('[data-summary-foot]');
+          note.hidden = !result.passed;
+          summaryGrid.appendChild(fragment);
+        });
+      }
+
+      function setActiveTab(tabName, shouldScroll = false) {
+        tabButtons.forEach(button => {
+          const active = button.dataset.tabTarget === tabName;
+          button.setAttribute('aria-selected', String(active));
+          button.tabIndex = active ? 0 : -1;
+          button.classList.toggle('active', active);
+        });
+        tabPanels.forEach(panel => { panel.hidden = panel.dataset.tabPanel !== tabName; });
+        if (tabName === 'summary') renderSummary();
+        if (shouldScroll) document.querySelector('.tab-nav').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
 
       function updateCard(card) {
@@ -629,6 +806,17 @@
         saveSubjects();
       }
 
+      tabButtons.forEach((button, index) => {
+        button.addEventListener('click', () => setActiveTab(button.dataset.tabTarget));
+        button.addEventListener('keydown', event => {
+          if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+          event.preventDefault();
+          const nextIndex = event.key === 'ArrowRight' ? (index + 1) % tabButtons.length : (index - 1 + tabButtons.length) % tabButtons.length;
+          tabButtons[nextIndex].focus();
+          setActiveTab(tabButtons[nextIndex].dataset.tabTarget);
+        });
+      });
+
       form.addEventListener('submit', event => {
         event.preventDefault();
         const name = nameInput.value.trim();
@@ -665,6 +853,7 @@
         const card = input.closest('[data-subject-card]');
         updateCard(card);
         syncSubjectFromCard(card);
+        if (!document.getElementById('summaryPanel').hidden) renderSummary();
       });
 
       grid.addEventListener('change', event => {
@@ -676,6 +865,7 @@
         const card = input.closest('[data-subject-card]');
         updateCard(card);
         syncSubjectFromCard(card);
+        if (!document.getElementById('summaryPanel').hidden) renderSummary();
       });
 
       grid.addEventListener('click', event => {
@@ -689,10 +879,13 @@
         subjects = subjects.filter(item => item.id !== subject.id);
         saveSubjects();
         render();
+        renderSummary();
         showToast('Matéria excluída.');
       });
 
       render();
+      renderSummary();
+      setActiveTab('grades');
     })();
   </script>
 </body>
