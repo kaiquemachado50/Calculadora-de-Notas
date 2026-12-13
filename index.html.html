@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#665080">
+  <meta name="description" content="Simulador de notas por matéria, com cálculo automático da média e dos pontos necessários para aprovação.">
+  <title>Simulador de Notas por Matéria</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --purple: #70598f;
+      --purple-dark: #49365f;
+      --purple-deep: #38294b;
+      --purple-soft: #eee8f5;
+      --purple-pale: #f8f5fb;
+      --green: #52866d;
+      --green-dark: #31664c;
+      --green-soft: #e9f3ed;
+      --ink: #302b38;
+      --muted: #7b7484;
+      --line: #e9e4ed;
+      --surface: #ffffff;
+      --page: #f7f5f9;
+      --warning: #95651f;
+      --warning-soft: #fff4df;
+      --danger: #a34f5c;
+      --danger-soft: #fbeced;
+      --shadow: 0 12px 32px rgba(54, 42, 72, .06);
+      --radius: 21px;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 0 0 calc(28px + env(safe-area-inset-bottom));
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 34px 18px 32px;
+      color: #fff;
+      background: linear-gradient(135deg, #4c3a63 0%, #735c91 58%, #8a79a0 100%);
+      border-radius: 0 0 30px 30px;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      right: -82px;
+      top: -94px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 50%;
+      box-shadow: 0 0 0 24px rgba(255,255,255,.035), 0 0 0 50px rgba(255,255,255,.025);
+      pointer-events: none;
+    }
+    .wrap { width: min(100% - 32px, 980px); margin: 0 auto; }
+    .eyebrow {
+      margin: 0 0 9px;
+      color: #e6dff0;
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0 0 9px;
+      font-size: clamp(27px, 6vw, 36px);
+      line-height: 1.1;
+      letter-spacing: -.045em;
+      font-weight: 850;
+    }
+    .dedication {
+      margin: 0;
+      max-width: 620px;
+      color: #f4eff8;
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 650;
+    }
+    .intro {
+      margin: 13px 0 0;
+      max-width: 620px;
+      color: rgba(255,255,255,.82);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    main { padding-top: 20px; }
+    .add-card, .subject-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .add-card { padding: 18px; margin-bottom: 18px; }
+    .section-title {
+      margin: 0;
+      color: var(--purple-dark);
+      font-size: 16px;
+      line-height: 1.3;
+      font-weight: 850;
+    }
+    .section-desc {
+      margin: 6px 0 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .add-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; }
+    .subject-name {
+      min-width: 0;
+      width: 100%;
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1.5px solid #e3dce9;
+      border-radius: 13px;
+      outline: none;
+      background: #fcfbfd;
+      color: var(--ink);
+      font-size: 15px;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    .subject-name:focus, .grade-input:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(112, 89, 143, .13);
+    }
+    .primary-btn, .quiet-btn, .delete-btn {
+      min-height: 46px;
+      border: 0;
+      border-radius: 13px;
+      padding: 0 16px;
+      font-size: 12px;
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform .14s ease, background .14s ease;
+    }
+    .primary-btn { color: #fff; background: var(--purple); box-shadow: 0 5px 14px rgba(91, 69, 120, .16); }
+    .primary-btn:hover { background: var(--purple-dark); }
+    .quiet-btn { color: var(--purple-dark); background: var(--purple-soft); }
+    .quiet-btn:hover { background: #e6def0; }
+    .delete-btn { min-height: 38px; padding: 0 11px; color: var(--danger); background: var(--danger-soft); }
+    button:active { transform: translateY(1px); }
+    button:focus-visible { outline: 3px solid rgba(112, 89, 143, .28); outline-offset: 3px; }
+
+    .empty-state {
+      padding: 30px 20px;
+      border: 1px dashed #d9d0e2;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.68);
+      text-align: center;
+    }
+    .empty-icon {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: var(--purple-soft);
+      color: var(--purple-dark);
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .empty-state h2 { margin: 0 0 6px; color: var(--purple-dark); font-size: 15px; }
+    .empty-state p { max-width: 360px; margin: 0 auto; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+    .subjects-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .subject-card { min-width: 0; padding: 17px; }
+    .subject-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .subject-heading { min-width: 0; }
+    .subject-heading h2 {
+      margin: 0;
+      overflow-wrap: anywhere;
+      color: var(--purple-dark);
+      font-size: 18px;
+      line-height: 1.25;
+      font-weight: 850;
+    }
+    .subject-tag {
+      display: inline-flex;
+      margin-top: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      color: var(--purple-dark);
+      background: var(--purple-soft);
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .grade-parts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .grade-section {
+      min-width: 0;
+      padding: 13px 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fcfbfd;
+    }
+    .grade-section.n2 { background: #f9fbf9; border-color: #e1ece5; }
+    .grade-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .grade-section-head h3 { margin: 0; color: var(--purple-dark); font-size: 13px; font-weight: 850; }
+    .n2 .grade-section-head h3 { color: var(--green-dark); }
+    .weight {
+      flex: none;
+      padding: 5px 7px;
+      border-radius: 999px;
+      color: var(--purple-dark);
+      background: var(--purple-soft);
+      font-size: 9px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+    .n2 .weight { color: var(--green-dark); background: var(--green-soft); }
+    .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .field { min-width: 0; }
+    .field label {
+      display: block;
+      min-height: 30px;
+      color: #514b59;
+      font-size: 10px;
+      line-height: 1.35;
+      font-weight: 750;
+    }
+    .field label span { display: block; color: #9a92a1; font-size: 9px; font-weight: 650; }
+    .grade-input {
+      width: 100%;
+      min-width: 0;
+      min-height: 43px;
+      padding: 0 5px;
+      border: 1.5px solid #e5dfeb;
+      border-radius: 11px;
+      outline: none;
+      background: #fff;
+      color: var(--purple-dark);
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    .n2 .grade-input { color: var(--green-dark); border-color: #dce8df; }
+    .part-total {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #eee9f1;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 750;
+    }
+    .part-total strong { color: var(--purple-dark); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .n2 .part-total strong { color: var(--green-dark); }
+
+    .result-panel {
+      margin-top: 13px;
+      padding: 15px;
+      border: 1px solid #e5dfeb;
+      border-radius: 16px;
+      background: linear-gradient(140deg, #f3eef8 0%, #f4f8f4 100%);
+    }
+    .result-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .result-title { margin: 0; color: var(--purple-dark); font-size: 12px; font-weight: 850; }
+    .average { margin-top: 5px; color: var(--purple-dark); font-size: 34px; line-height: 1; font-weight: 900; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+    .average small { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 52%;
+      padding: 7px 9px;
+      border-radius: 999px;
+      color: var(--warning);
+      background: var(--warning-soft);
+      font-size: 9px;
+      line-height: 1.25;
+      font-weight: 850;
+      text-align: center;
+    }
+    .status.approved { color: var(--green-dark); background: var(--green-soft); }
+    .status .dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: currentColor; }
+    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    .metric {
+      min-width: 0;
+      padding: 11px;
+      border: 1px solid rgba(225,219,232,.9);
+      border-radius: 13px;
+      background: rgba(255,255,255,.84);
+    }
+    .metric span { display: block; min-height: 28px; color: var(--muted); font-size: 9px; line-height: 1.4; font-weight: 700; }
+    .metric strong { display: block; margin-top: 4px; color: var(--purple-dark); font-size: 17px; font-weight: 850; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .metric.weighted strong { color: var(--green-dark); }
+    .result-note { margin: 11px 1px 0; color: #777080; font-size: 10px; line-height: 1.5; }
+    .progress-wrap { margin-top: 13px; }
+    .progress-label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; color: var(--muted); font-size: 9px; font-weight: 750; }
+    .progress-label strong { color: var(--purple-dark); font-variant-numeric: tabular-nums; }
+    .progress-track { height: 7px; overflow: hidden; border-radius: 999px; background: #e5e0e9; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8972a6, #579276); transition: width .18s ease; }
+
+    .foot { padding: 23px 12px 12px; color: #948d9b; font-size: 10px; text-align: center; }
+    .contacts { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 17px; }
+    .contacts a { display: inline-flex; align-items: center; gap: 7px; color: var(--green-dark); font-size: 12px; font-weight: 750; text-decoration: none; }
+    .contacts a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .contacts svg { width: 18px; height: 18px; flex: none; }
+    .foot-note { margin-top: 11px; color: #948d9b; font-size: 10px; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      z-index: 10;
+      max-width: calc(100% - 32px);
+      transform: translate(-50%, 15px);
+      padding: 11px 15px;
+      border-radius: 12px;
+      color: #fff;
+      background: #40334e;
+      box-shadow: 0 8px 24px rgba(34,25,44,.2);
+      font-size: 12px;
+      font-weight: 750;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .toast.visible { transform: translate(-50%, 0); opacity: 1; }
+
+    @media (min-width: 760px) {
+      .hero { padding: 43px 24px 39px; }
+      .wrap { width: min(100% - 48px, 980px); }
+      main { padding-top: 24px; }
+      .add-card { padding: 21px 23px; }
+      .subjects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+      .subject-card { padding: 18px; }
+    }
+    @media (max-width: 420px) {
+      .wrap { width: min(100% - 24px, 980px); }
+      .hero { padding: 29px 16px 27px; }
+      .add-card { padding: 15px; }
+      .add-form { grid-template-columns: minmax(0, 1fr); }
+      .primary-btn { width: 100%; }
+      .subject-card { padding: 13px; }
+      .grade-parts { grid-template-columns: minmax(0, 1fr); }
+      .grade-section { padding: 12px; }
+      .field label { min-height: 26px; font-size: 11px; }
+      .field label span { font-size: 9px; }
+      .grade-input { min-height: 46px; font-size: 17px; }
+      .status { max-width: 55%; }
+      .metric { padding: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Organização acadêmica</p>
+      <h1>Simulador de Notas</h1>
+      <p class="dedication">feito com muita dedicação e carinho para o amor da minha vida S2</p>
+      <p class="intro">Cadastre suas matérias, informe as notas de cada avaliação e acompanhe automaticamente sua média e o que ainda falta para alcançar a aprovação.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="add-card" aria-labelledby="add-title">
+      <h2 class="section-title" id="add-title">Minhas matérias</h2>
+      <p class="section-desc">Adicione uma matéria para liberar o lançamento das notas de N1 e N2.</p>
+      <form class="add-form" id="addForm">
+        <input class="subject-name" id="subjectName" type="text" maxlength="60" placeholder="Ex.: Contabilidade Geral" aria-label="Nome da matéria" autocomplete="off" required>
+        <button class="primary-btn" type="submit">＋ Adicionar matéria</button>
+      </form>
+    </section>
+
+    <section id="subjectsArea" aria-label="Matérias cadastradas" aria-live="polite">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon" aria-hidden="true">＋</div>
+        <h2>Comece cadastrando uma matéria</h2>
+        <p>Depois de adicionar, os campos de Prova, Atividade e ESA ficarão disponíveis para você lançar e atualizar suas notas.</p>
+      </div>
+      <div class="subjects-grid" id="subjectsGrid"></div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <div class="contacts">
+      <a href="https://wa.me/5562986016698" target="_blank" rel="noopener noreferrer" aria-label="Abrir conversa no WhatsApp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 3.5A11.8 11.8 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2.1.6 4.1 1.6 5.9L.2 24l6.5-1.7a11.8 11.8 0 0 0 5.4 1.3h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.1-1.2-6-3.5-8.3ZM12.1 21.6h-.1c-1.7 0-3.4-.5-4.8-1.3l-.3-.2-3.9 1 1-3.8-.2-.4a9.7 9.7 0 1 1 8.3 4.7Zm5.3-7.3c-.3-.1-1.7-.8-2-1-.3-.1-.5-.1-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.1c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.7 1.1 2.9c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.1-.3-.2-.6-.3Z"/></svg>
+        <span>WhatsApp</span>
+      </a>
+      <a href="https://instagram.com/xkaiquezt" target="_blank" rel="noopener noreferrer" aria-label="Abrir Instagram @xkaiquezt">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2A3 3 0 0 0 4 7v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-3.2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg>
+        <span>@xkaiquezt</span>
+      </a>
+    </div>
+    <p class="foot-note">As matérias e notas ficam salvas neste navegador.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <template id="subjectTemplate">
+    <article class="subject-card" data-subject-card>
+      <header class="subject-head">
+        <div class="subject-heading">
+          <h2 data-subject-title></h2>
+          <span class="subject-tag">Acompanhamento individual</span>
+        </div>
+        <button class="delete-btn" type="button" data-action="delete" aria-label="Excluir matéria">Excluir</button>
+      </header>
+
+      <div class="grade-parts">
+        <section class="grade-section" aria-label="Notas do primeiro bimestre">
+          <div class="grade-section-head"><h3>N1 · 1º bimestre</h3><span class="weight">Peso 1</span></div>
+          <div class="fields">
+            <div class="field"><label>Prova <span>máx. 6</span></label><input class="grade-input" type="text" inputmode="decimal" autocomplete="off" value="0" data-grade="n1Prova" data-max="6" aria-label="N1 Prova, máximo 6"></div>
+            <div class="field"><label>Atividade <span>máx. 2</span></label><input class="grade-input" type="text" inputmode="decimal" autocomplete="off" value="0" data-grade="n1Atividade" data-max="2" aria-label="N1 Atividade, máximo 2"></div>
+            <div class="field"><label>ESA <span>máx. 2</span></label><input class="grade-input" type="text" inputmode="decimal" autocomplete="off" value="0" data-grade="n1Esa" data-max="2" aria-label="N1 ESA, máximo 2"></div>
+          </div>
+          <div class="part-total"><span>Total da N1</span><strong data-total-n1>0,00 / 10</strong></div>
+        </section>
+
+        <section class="grade-section n2" aria-label="Notas do segundo bimestre">
+          <div class="grade-section-head"><h3>N2 · 2º bimestre</h3><span class="weight">Peso 2</span></div>
+          <div class="fields">
+            <div class="field"><label>Prova <span>máx. 6</span></label><input class="grade-input" type="text" inputmode="decimal" autocomplete="off" value="0" data-grade="n2Prova" data-max="6" aria-label="N2 Prova, máximo 6"></div>
+            <div class="field"><label>Atividade <span>máx. 2</span></label><input class="grade-input" type="text" inputmode="decimal" autocomplete="off" value="0" data-grade="n2Atividade" data-max="2" aria-label="N2 Atividade, máximo 2"></div>
+            <div class="field"><label>ESA <span>máx. 2</span></label><input class="grade-input" type="text" inputmode="decimal" autocomplete="off" value="0" data-grade="n2Esa" data-max="2" aria-label="N2 ESA, máximo 2"></div>
+          </div>
+          <div class="part-total"><span>Total da N2</span><strong data-total-n2>0,00 / 10</strong></div>
+        </section>
+      </div>
+
+      <section class="result-panel" aria-label="Resultado da matéria" aria-live="polite">
+        <div class="result-top">
+          <div>
+            <p class="result-title">Média final da matéria</p>
+            <div class="average"><span data-average>0,00</span><small> / 10,00</small></div>
+          </div>
+          <div class="status" data-status><span class="dot"></span><span data-status-text>Aguardando notas</span></div>
+        </div>
+        <div class="metrics">
+          <div class="metric">
+            <span>Pontos adicionais que faltam na N2 (sem peso)</span>
+            <strong data-needed-raw>7,50</strong>
+          </div>
+          <div class="metric weighted">
+            <span>Equivalente desses pontos com peso 2</span>
+            <strong data-needed-weighted>15,00</strong>
+          </div>
+        </div>
+        <p class="result-note" data-result-note>Para alcançar a média 5,00, informe as notas da N1 e da N2. Cada ponto lançado na N2 vale 2 pontos no cálculo ponderado.</p>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Progresso até a aprovação</span><strong data-progress-text>0%</strong></div>
+          <div class="progress-track" role="progressbar" aria-label="Progresso até a pontuação mínima de aprovação" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress-track><div class="progress-fill" data-progress-fill></div></div>
+        </div>
+      </section>
+    </article>
+  </template>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Regra mantida do simulador enviado: (N1 + N2 x 2) / 3 >= 5,00.
+      // Isso equivale a 15 pontos ponderados de um total possível de 30.
+      const STORAGE_KEY = 'simuladorNotasPorMateria_v2';
+      const TARGET_WEIGHTED = 15;
+      const form = document.getElementById('addForm');
+      const nameInput = document.getElementById('subjectName');
+      const grid = document.getElementById('subjectsGrid');
+      const emptyState = document.getElementById('emptyState');
+      const template = document.getElementById('subjectTemplate');
+      const toast = document.getElementById('toast');
+      let toastHandle;
+      let subjects = loadSubjects();
+
+      function format(value) {
+        return Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function parseGrade(value) {
+        const normalized = String(value ?? '').trim().replace(',', '.');
+        if (normalized === '') return 0;
+        const number = Number(normalized);
+        return Number.isFinite(number) ? number : 0;
+      }
+
+      function readGrade(input) {
+        const max = Number(input.dataset.max);
+        return Math.min(max, Math.max(0, parseGrade(input.value)));
+      }
+
+      function loadSubjects() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string').map(item => ({
+            id: item.id,
+            name: item.name,
+            grades: {
+              n1Prova: clampStored(item.grades?.n1Prova, 6),
+              n1Atividade: clampStored(item.grades?.n1Atividade, 2),
+              n1Esa: clampStored(item.grades?.n1Esa, 2),
+              n2Prova: clampStored(item.grades?.n2Prova, 6),
+              n2Atividade: clampStored(item.grades?.n2Atividade, 2),
+              n2Esa: clampStored(item.grades?.n2Esa, 2)
+            }
+          }));
+        } catch (error) {
+          return [];
+        }
+      }
+
+      function clampStored(value, max) {
+        const number = Number(value);
+        return Number.isFinite(number) ? Math.min(max, Math.max(0, number)) : 0;
+      }
+
+      function saveSubjects() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(subjects));
+        } catch (error) {
+          showToast('Não foi possível salvar neste navegador.');
+        }
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('visible');
+        window.clearTimeout(toastHandle);
+        toastHandle = window.setTimeout(() => toast.classList.remove('visible'), 2300);
+      }
+
+      function makeId() {
+        return `materia-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function render() {
+        grid.replaceChildren();
+        emptyState.hidden = subjects.length > 0;
+        subjects.forEach(subject => {
+          const fragment = template.content.cloneNode(true);
+          const card = fragment.querySelector('[data-subject-card]');
+          card.dataset.subjectId = subject.id;
+          card.querySelector('[data-subject-title]').textContent = subject.name;
+          card.querySelectorAll('[data-grade]').forEach(input => {
+            const key = input.dataset.grade;
+            input.value = format(subject.grades[key]);
+          });
+          grid.appendChild(fragment);
+          updateCard(grid.lastElementChild);
+        });
+      }
+
+      function calculate(card) {
+        const values = {};
+        card.querySelectorAll('[data-grade]').forEach(input => {
+          values[input.dataset.grade] = readGrade(input);
+        });
+        const n1 = values.n1Prova + values.n1Atividade + values.n1Esa;
+        const n2 = values.n2Prova + values.n2Atividade + values.n2Esa;
+        const weighted = n1 + (2 * n2);
+        const average = weighted / 3;
+        const remainingWeighted = Math.max(0, TARGET_WEIGHTED - weighted);
+        const additionalN2 = remainingWeighted / 2;
+        const passed = weighted >= TARGET_WEIGHTED - 1e-9;
+        const hasGrades = Object.values(values).some(value => value > 0);
+        return { values, n1, n2, weighted, average, additionalN2, remainingWeighted, passed, hasGrades };
+      }
+
+      function updateCard(card) {
+        if (!card) return;
+        const result = calculate(card);
+        card.querySelector('[data-total-n1]').textContent = `${format(result.n1)} / 10`;
+        card.querySelector('[data-total-n2]').textContent = `${format(result.n2)} / 10`;
+        card.querySelector('[data-average]').textContent = format(result.average);
+        card.querySelector('[data-needed-raw]').textContent = format(result.additionalN2);
+        card.querySelector('[data-needed-weighted]').textContent = format(result.remainingWeighted);
+
+        const status = card.querySelector('[data-status]');
+        status.classList.toggle('approved', result.passed);
+        card.querySelector('[data-status-text]').textContent = result.passed
+          ? 'Aprovado'
+          : (result.hasGrades ? 'Em acompanhamento' : 'Aguardando notas');
+
+        const note = card.querySelector('[data-result-note]');
+        if (result.passed) {
+          note.textContent = `Você já alcançou a média mínima de 5,00. Sua pontuação ponderada é ${format(result.weighted)} de 30.`;
+        } else {
+          const n2Target = Math.max(0, (TARGET_WEIGHTED - result.n1) / 2);
+          note.textContent = `Com ${format(result.n1)} ponto(s) na N1 e ${format(result.n2)} na N2, você precisa completar ${format(result.additionalN2)} ponto(s) adicionais na N2. O total necessário na N2 é ${format(n2Target)}.`;
+        }
+
+        const progress = Math.min(100, Math.max(0, (result.weighted / TARGET_WEIGHTED) * 100));
+        card.querySelector('[data-progress-text]').textContent = `${Math.round(progress)}%`;
+        const track = card.querySelector('[data-progress-track]');
+        track.setAttribute('aria-valuenow', String(Math.round(progress)));
+        card.querySelector('[data-progress-fill]').style.width = `${progress}%`;
+        return result;
+      }
+
+      function syncSubjectFromCard(card) {
+        const subject = subjects.find(item => item.id === card.dataset.subjectId);
+        if (!subject) return;
+        card.querySelectorAll('[data-grade]').forEach(input => {
+          subject.grades[input.dataset.grade] = readGrade(input);
+        });
+        saveSubjects();
+      }
+
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const name = nameInput.value.trim();
+        if (!name) {
+          nameInput.focus();
+          return;
+        }
+        subjects.push({
+          id: makeId(),
+          name,
+          grades: { n1Prova: 0, n1Atividade: 0, n1Esa: 0, n2Prova: 0, n2Atividade: 0, n2Esa: 0 }
+        });
+        saveSubjects();
+        render();
+        nameInput.value = '';
+        nameInput.focus();
+        showToast('Matéria adicionada!');
+      });
+
+      grid.addEventListener('input', event => {
+        const input = event.target.closest('[data-grade]');
+        if (!input) return;
+        const max = Number(input.dataset.max);
+        const normalized = input.value.trim().replace(',', '.');
+        if (normalized !== '') {
+          const numeric = Number(normalized);
+          if (Number.isFinite(numeric) && numeric > max) {
+            input.value = String(max).replace('.', ',');
+            showToast(`O limite deste campo é ${format(max)} ponto(s).`);
+          } else if (Number.isFinite(numeric) && numeric < 0) {
+            input.value = '0';
+          }
+        }
+        const card = input.closest('[data-subject-card]');
+        updateCard(card);
+        syncSubjectFromCard(card);
+      });
+
+      grid.addEventListener('change', event => {
+        const input = event.target.closest('[data-grade]');
+        if (!input) return;
+        const max = Number(input.dataset.max);
+        const value = Math.min(max, Math.max(0, parseGrade(input.value)));
+        input.value = format(value);
+        const card = input.closest('[data-subject-card]');
+        updateCard(card);
+        syncSubjectFromCard(card);
+      });
+
+      grid.addEventListener('click', event => {
+        const button = event.target.closest('[data-action="delete"]');
+        if (!button) return;
+        const card = button.closest('[data-subject-card]');
+        const subject = subjects.find(item => item.id === card?.dataset.subjectId);
+        if (!subject) return;
+        const confirmed = window.confirm(`Deseja excluir a matéria "${subject.name}" e todas as notas registradas nela?`);
+        if (!confirmed) return;
+        subjects = subjects.filter(item => item.id !== subject.id);
+        saveSubjects();
+        render();
+        showToast('Matéria excluída.');
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
